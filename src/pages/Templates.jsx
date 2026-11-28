@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { frError } from '../lib/errors.js'
 import { useAuth } from '../lib/auth.jsx'
 import { eur, fdate, renderTemplate, STEPS } from '../lib/format.js'
 import { btnPrimary, Card, ErrorBox, Field, inputCls, Notice } from '../components/ui.jsx'
@@ -25,7 +26,7 @@ export default function Templates() {
       .select('step, subject, body')
       .order('step')
       .then(({ data, error: err }) => {
-        if (err) setError(err.message)
+        if (err) setError(frError(err))
         setTemplates(data ?? [])
       })
   }, [])
@@ -46,7 +47,7 @@ export default function Templates() {
       .update({ subject: current.subject, body: current.body })
       .eq('step', active)
     setBusy(false)
-    if (err) setError(err.message)
+    if (err) setError(frError(err))
     else setNotice('Modèle enregistré.')
   }
 

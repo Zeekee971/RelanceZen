@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { frError } from '../lib/errors.js'
 import { eur, fdate, STEPS, statusOf, todayISO } from '../lib/format.js'
 import { Card, ErrorBox, StatusBadge } from '../components/ui.jsx'
 
@@ -22,7 +23,7 @@ export default function Dashboard() {
           .limit(5),
       ])
       if (cancelled) return
-      if (inv.error) setError(inv.error.message)
+      if (inv.error) setError(frError(inv.error))
       setInvoices(inv.data ?? [])
       setReminders(rem.data ?? [])
     }

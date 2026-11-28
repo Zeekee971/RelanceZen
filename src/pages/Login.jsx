@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { configured, supabase } from '../lib/supabase.js'
+import { frError } from '../lib/errors.js'
 import { useAuth } from '../lib/auth.jsx'
 import { btnPrimary, ErrorBox, Field, inputCls, Notice } from '../components/ui.jsx'
 
@@ -28,11 +29,11 @@ export default function Login() {
     setBusy(true)
     if (mode === 'signup') {
       const { data, error: err } = await supabase.auth.signUp({ email, password })
-      if (err) setError(err.message)
+      if (err) setError(frError(err))
       else if (!data.session) setNotice('Compte créé. Vérifiez votre boîte mail pour confirmer votre adresse, puis connectez-vous.')
     } else {
       const { error: err } = await supabase.auth.signInWithPassword({ email, password })
-      if (err) setError(err.message === 'Invalid login credentials' ? 'Email ou mot de passe incorrect.' : err.message)
+      if (err) setError(frError(err))
     }
     setBusy(false)
   }

@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { frError } from '../lib/errors.js'
 import { useAuth } from '../lib/auth.jsx'
 import { addDaysISO, eur, fdate, parseAmount, parseCSV, parseDate, STEPS, todayISO } from '../lib/format.js'
 import { btnGhost, btnPrimary, Card, ErrorBox, Field, inputCls, Notice, StatusBadge } from '../components/ui.jsx'
@@ -32,7 +33,7 @@ export default function Invoices() {
         .eq('status', 'sent')
         .order('sent_at'),
     ])
-    if (inv.error) setError(inv.error.message)
+    if (inv.error) setError(frError(inv.error))
     setInvoices(inv.data ?? [])
     const grouped = {}
     for (const r of rem.data ?? []) (grouped[r.invoice_id] ||= []).push(r)
@@ -55,7 +56,7 @@ export default function Invoices() {
     setBusy(true)
     const { error: err } = await supabase.from('invoices').insert({ ...form, amount, client_phone: form.client_phone || null })
     setBusy(false)
-    if (err) return setError(err.message)
+    if (err) return setError(frError(err))
     setForm(emptyForm())
     setNotice('Facture ajoutée. Les relances démarreront automatiquement selon l’échéance.')
     load()
@@ -92,7 +93,7 @@ export default function Invoices() {
     setBusy(true)
     const { error: err } = await supabase.from('invoices').insert(records)
     setBusy(false)
-    if (err) return setError(err.message)
+    if (err) return setError(frError(err))
     setNotice(`${records.length} facture(s) importée(s).${skipped.length ? ` Lignes ignorées : ${skipped.join(', ')}.` : ''}`)
     load()
   }
@@ -100,7 +101,7 @@ export default function Invoices() {
   async function markPaid(id) {
     setError('')
     const { error: err } = await supabase.from('invoices').update({ paid_at: new Date().toISOString() }).eq('id', id)
-    if (err) return setError(err.message)
+    if (err) return setError(frError(err))
     setNotice('Facture marquée comme payée : les relances sont arrêtées.')
     load()
   }
@@ -108,7 +109,7 @@ export default function Invoices() {
   async function remove(invoice) {
     if (!window.confirm(`Supprimer définitivement la facture ${invoice.number} ?`)) return
     const { error: err } = await supabase.from('invoices').delete().eq('id', invoice.id)
-    if (err) return setError(err.message)
+    if (err) return setError(frError(err))
     refreshProfile()
     load()
   }

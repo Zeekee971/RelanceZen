@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { frError } from '../lib/errors.js'
 import { useAuth } from '../lib/auth.jsx'
 import { btnPrimary, Card, ErrorBox, Field, inputCls, Notice } from '../components/ui.jsx'
 
@@ -24,7 +25,7 @@ export default function Settings() {
     setBusy(true)
     const { error: err } = await supabase.from('profiles').update(form).eq('id', session.user.id)
     setBusy(false)
-    if (err) return setError(err.message)
+    if (err) return setError(frError(err))
     setNotice('Paramètres enregistrés.')
     refreshProfile()
   }
